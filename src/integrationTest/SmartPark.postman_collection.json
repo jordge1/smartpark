@@ -1,0 +1,350 @@
+{
+  "info": {
+    "_postman_id": "9c7bf8fd-23ce-4d4d-a37d-db0e6477067d",
+    "name": "SmartPark",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51507894",
+    "_collection_link": "https://go.postman.co/collection/51507894-9c7bf8fd-23ce-4d4d-a37d-db0e6477067d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "item": [
+        {
+          "name": "Register Parking Lot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has required fields\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData).to.have.property(\"id\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"capacity\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"location\");\r",
+                  "\r",
+                  "    // Set the lotId as a global var, since we're gonna use this on some tests\r",
+                  "    pm.environment.set(\"lotId\", jsonData.id);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Location is correct\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.location).to.eql(\"Makati City\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Capacity is correct\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.capacity).to.eql(50);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"location\": \"Makati City\",\r\n  \"capacity\": 50\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parking-lot/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking-lot",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Vehicle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response contains generated fields\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData).to.have.property(\"id\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"plateNumber\");\r",
+                  "    \r",
+                  "    // Set the licensePlate as a global var, since we're gonna use this on some tests\r",
+                  "    pm.environment.set(\"licensePlate\", jsonData.plateNumber);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Vehicle type and owner are correct\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData.vehicleType).to.eql(\"CAR\");\r",
+                  "    pm.expect(jsonData.ownerName).to.eql(\"John Doe\");\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"vehicleType\": \"CAR\",\r\n  \"ownerName\": \"John Doe\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vehicle/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehicle",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ParkingLotActions",
+      "item": [
+        {
+          "name": "Checkin Vehicle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Parking record contains check-in data\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData).to.have.property(\"vehicleDTO\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"parkingLotDTO\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"checkInTime\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Vehicle plate is correct\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.vehicleDTO.plateNumber).to.eql(pm.environment.get(\"licensePlate\"));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"lotId\": {{lotId}},\r\n  \"licensePlate\": \"{{licensePlate}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parking/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "check-in"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Parked Vehicles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response is an array\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData).to.be.an('array');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Array is not empty\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.length).to.be.above(0);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Vehicles have required fields\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    jsonData.forEach(vehicle => {\r",
+                  "        pm.expect(vehicle).to.have.property(\"plateNumber\");\r",
+                  "        pm.expect(vehicle).to.have.property(\"vehicleType\");\r",
+                  "        pm.expect(vehicle).to.have.property(\"ownerName\");\r",
+                  "    });\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vehicles/parked/{{lotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehicles",
+                "parked",
+                "{{lotId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout Vehicle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is success\", function () {\r",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"License plate matches environment variable\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.vehicleDTO.plateNumber).to.eql(pm.environment.get(\"licensePlate\"));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"lotId\": {{lotId}},\r\n  \"licensePlate\": \"{{licensePlate}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parking/check-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking",
+                "check-out"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Parking Lot Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has required fields\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData).to.have.property(\"lotId\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"available\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"occupied\");\r",
+                  "    pm.expect(jsonData).to.have.property(\"capacity\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Lot ID matches environment variable\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.lotId).to.eql(parseInt(pm.environment.get(\"lotId\")));\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parking-lot/status/{{lotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parking-lot",
+                "status",
+                "{{lotId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
